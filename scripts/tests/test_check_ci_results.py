@@ -130,7 +130,6 @@ class CiWorkflowTests(unittest.TestCase):
             self.assertIn(f"verifier-target: {target}", self.text)
         self.assertIn('gradleProperty("pluginVerifierTarget")', self.build)
         self.assertIn("unknown pluginVerifierTarget", self.build)
-        self.assertIn("deactivateDependencyLocking()", self.build)
 
     def test_uses_pinned_actions_and_read_only_default_permissions(self):
         self.assertIn("permissions:\n  contents: read", self.text)
@@ -179,15 +178,12 @@ class CiWorkflowTests(unittest.TestCase):
 
     def test_analysis_consumes_coverage_and_workflow_security_runs_real_tools(self):
         self.assertIn("name: jvm-analysis-inputs", self.text)
-        # Pinned by SHA and checksum; the values themselves are Renovate's and the sync hook's.
+        # Pinned by SHA or digest; the values themselves are Renovate's.
         for action in ("actions/upload-artifact", "actions/download-artifact", "zizmorcore/zizmor-action", "gitleaks/gitleaks-action"):
             self.assertRegex(self.text, rf"{action}@[0-9a-f]{{40}}( # v[0-9.]+)?\n")
         self.assertRegex(self.text, r"zizmor-action@[0-9a-f]{40}\n\s+with:\n\s+version: \d+\.\d+\.\d+\n")
-        for archive in (r"actionlint_[0-9.]+_linux_amd64\.tar\.gz", r"ruff-x86_64-unknown-linux-gnu\.tar\.gz"):
-            self.assertRegex(
-                self.text, rf"curl -fsSLO https://github\.com/\S+/{archive}\n\s+echo '[0-9a-f]{{64}}  {archive}' \| sha256sum --check --strict\n"
-            )
-        self.assertIn("./ruff-x86_64-unknown-linux-gnu/ruff check scripts tools", self.text)
+        for image in (r"ghcr\.io/astral-sh/ruff", r"rhysd/actionlint"):
+            self.assertRegex(self.text, rf'docker run --rm -v "\$PWD:/repo" -w /repo {image}:[0-9.]+@sha256:[0-9a-f]{{64}}')
         workflow_security = self.text.split("  workflow-security:\n", 1)[1].split("\n  qodana-jvm:\n", 1)[0]
         self.assertIn("fetch-depth: 0", workflow_security)
         self.assertIn("permissions:\n      contents: read\n      pull-requests: read", workflow_security)

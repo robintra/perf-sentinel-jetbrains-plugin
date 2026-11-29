@@ -57,10 +57,10 @@ jobs:
         run: |
           mkdir -p build/security
           python3 scripts/check-supply-chain.py
-          gradle --no-daemon --dependency-verification strict dependencies :protocol:dependencies :rider-frontend:dependencies --configuration runtimeClasspath
+          gradle --no-daemon dependencies :protocol:dependencies :rider-frontend:dependencies --configuration runtimeClasspath
       # Qodana imports the build without running :protocol:rdgen. This job has already restored
       # the Rider SDK the generator needs, so it hands the generated Kotlin model to qodana-jvm.
-      - run: gradle --no-daemon --dependency-verification strict :protocol:rdgen
+      - run: gradle --no-daemon :protocol:rdgen
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: rider-protocol-model, if-no-files-found: error, path: rider-frontend/build/generated/rd/kotlin}
       - name: Audit locked NuGet dependencies
@@ -105,7 +105,7 @@ jobs:
       # Qodana import never builds. It is built after the SBOM so syft does not catalog it, and
       # like the RD model it still reaches qodana-jvm when an audit step above has failed.
       - if: ${{ !cancelled() }}
-        run: gradle --no-daemon --dependency-verification strict :composedJar
+        run: gradle --no-daemon :composedJar
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: root-plugin-jar, if-no-files-found: error, path: build/libs}

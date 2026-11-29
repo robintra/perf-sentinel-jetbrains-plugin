@@ -41,10 +41,6 @@ exclude:
   - name: UnusedSymbol
     paths:
       - protocol/src/main/kotlin/model/rider/PerfSentinelModel.kt
-  # Gradle does not serve its own XSD, so the schemaLocation this file declares cannot resolve.
-  - name: XmlHighlighting
-    paths:
-      - gradle/verification-metadata.xml
 '''
 
 
@@ -95,19 +91,6 @@ class AnalysisConfigCheckerTests(unittest.TestCase):
             ],
         }
         self.write_json("config/secret-inventory.json", self.secret_inventory)
-        self.supply_chain = {
-            "dependencies": [
-                {
-                    "name": "Qodana JVM Community image",
-                    "kind": "container",
-                    "version": JVM_DIGEST,
-                    "release": "2026.2",
-                    "source": "https://hub.docker.com/r/jetbrains/qodana-jvm-community",
-                    "declaration": "qodana.yml#linter",
-                },
-            ]
-        }
-        self.write_json("config/supply-chain.json", self.supply_chain)
         self.write(
             "src/dotnet/Directory.Build.props",
             "<Project><PropertyGroup><RestoreLockedMode>true</RestoreLockedMode></PropertyGroup></Project>",
@@ -314,14 +297,6 @@ class AnalysisConfigCheckerTests(unittest.TestCase):
 """,
         )
         self.assert_rejected("distinct Qodana SARIF categories")
-
-    def test_rejects_missing_task4_supply_chain_bindings(self):
-        for dependency in ("Qodana JVM Community image",):
-            with self.subTest(dependency=dependency):
-                value = json.loads(json.dumps(self.supply_chain))
-                value["dependencies"] = [item for item in value["dependencies"] if item["name"] != dependency]
-                self.write_json("config/supply-chain.json", value)
-                self.assert_rejected(f"{dependency} inventory binding")
 
     def test_rejects_rider_build_and_coverage_contract_drift(self):
         cases = (

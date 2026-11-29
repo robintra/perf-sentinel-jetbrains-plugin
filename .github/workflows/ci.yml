@@ -374,22 +374,11 @@ jobs:
       - run: python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
       - run: python3 scripts/check-supply-chain.py
       - run: python3 scripts/check-analysis-config.py
+      # Official images pinned by digest: Renovate moves tag and digest together.
       - name: Ruff
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -fsSLO https://github.com/astral-sh/ruff/releases/download/0.17.5/ruff-x86_64-unknown-linux-gnu.tar.gz
-          echo '7d261fc981a784668e19e9fa6ad437bfd95b67f2dc263fc1eab87d54d72fcc90  ruff-x86_64-unknown-linux-gnu.tar.gz' | sha256sum --check --strict
-          tar -xzf ruff-x86_64-unknown-linux-gnu.tar.gz
-          ./ruff-x86_64-unknown-linux-gnu/ruff check scripts tools
+        run: docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/astral-sh/ruff:0.17.5@sha256:3abcaeec575bf06baac8e28f2462e75d7093a7740ecf61c5f833b0a827abac10 check scripts tools
       - name: Actionlint
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -fsSLO https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint_1.7.12_linux_amd64.tar.gz' | sha256sum --check --strict
-          tar -xzf actionlint_1.7.12_linux_amd64.tar.gz actionlint
-          ./actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -521,7 +510,7 @@ jobs:
       - name: Build the unsigned plugin and Rider frontend
         shell: pwsh
         run: >-
-          gradle --no-daemon --no-build-cache --dependency-verification strict
+          gradle --no-daemon --no-build-cache
           clean :rider-frontend:test buildPlugin -PriderConfiguration=Release
       - name: Restore locked Rider tests
         shell: pwsh

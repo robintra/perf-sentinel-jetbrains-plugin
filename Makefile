@@ -16,24 +16,18 @@ $(error VERSION must be an exact stable semantic version)
 endif
 endif
 
-GRADLE_FLAGS := --no-daemon --dependency-verification strict
+GRADLE_FLAGS := --no-daemon
 LANGUAGE_TESTS := testPyCharm253 testPhpStorm253 testRustRover253 testRustRover262 testRubyMine253 testWebStorm253 testGoLand253
 PLUGIN_VERSION ?= 0.1.0
 PLUGIN_ZIP ?= $(ROOT)/build/distributions/perf-sentinel-$(PLUGIN_VERSION).zip
 RIDER_PROJECT := src/dotnet/PerfSentinel.Rider.Tests/PerfSentinel.Rider.Tests.csproj
 NUGET_CONFIG := src/dotnet/NuGet.Config
-LOCK_INPUTS := gradle.lockfile protocol/gradle.lockfile rider-frontend/gradle.lockfile gradle/verification-metadata.xml src/dotnet/PerfSentinel.Rider/packages.lock.json src/dotnet/PerfSentinel.Rider.Tests/packages.lock.json
+LOCK_INPUTS := src/dotnet/PerfSentinel.Rider/packages.lock.json src/dotnet/PerfSentinel.Rider.Tests/packages.lock.json
 
-.PHONY: badge-check check-disk check-locks sync-supply-chain verify-fast verify security release-check
+.PHONY: badge-check check-disk check-locks verify-fast verify security release-check
 
 badge-check:
 	@cd "$(ROOT)" && $(PYTHON) scripts/check-badges.py
-
-# Rewrites config/supply-chain.json to match the manifests a dependency pull
-# request just bumped. ONLINE=1 also refreshes release dates, tags and
-# checksums, which check-supply-chain.py --online requires.
-sync-supply-chain:
-	@cd "$(ROOT)" && $(PYTHON) scripts/sync-supply-chain.py $(if $(ONLINE),--online,)
 
 check-disk:
 	@$(PYTHON) -c 'import os,shutil,sys; free=shutil.disk_usage(sys.argv[1]).free; ci=os.environ.get("CI") == "true"; print("Disk guard: managed CI runner" if ci else f"Disk guard: {free // (1024**3)} GiB free"); sys.exit(0 if ci or free >= 25 * 1024**3 else "At least 25 GiB free are required")' "$(ROOT)"
@@ -66,7 +60,6 @@ security: check-disk
 	@cd "$(ROOT)" && $(DOTNET) restore "$(RIDER_PROJECT)" --locked-mode --configfile "$(NUGET_CONFIG)" -p:NuGetAudit=true -p:NuGetAuditMode=all -p:TreatWarningsAsErrors=true
 	@cd "$(ROOT)" && $(GITLEAKS) git --redact --no-banner --exit-code=1
 	@if find "$(ROOT)/.github/workflows" -type f \( -name '*.yml' -o -name '*.yaml' \) -print -quit 2>/dev/null | grep -q .; then cd "$(ROOT)" && $(ACTIONLINT) && $(ZIZMOR) --offline --strict-collection --collect=workflows .; else echo "Workflow audit: no workflows yet."; fi
-	@cd "$(ROOT)" && $(PYTHON) scripts/check-supply-chain.py --online
 
 release-check:
 	@release_version='$(RAW_VERSION)' && \

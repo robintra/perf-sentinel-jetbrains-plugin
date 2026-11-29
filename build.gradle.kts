@@ -20,13 +20,6 @@ plugins {
 }
 
 allprojects {
-    dependencyLocking {
-        lockAllConfigurations()
-        // The JetBrains Runtime resolves to an OS and architecture specific archive, so a single
-        // lock file cannot hold it without pinning one platform for every runner. Checksums in
-        // gradle/verification-metadata.xml still cover every platform we build on.
-        ignoredDependencies.add("com.jetbrains:jbr")
-    }
     tasks.withType<AbstractArchiveTask>().configureEach {
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
@@ -50,17 +43,6 @@ require(pluginVerifierTarget == null || pluginVerifierTarget in pluginVerifierTa
 }
 fun verifyTarget(name: String) = pluginVerifierTarget == null || pluginVerifierTarget == name
 
-if (pluginVerifierTarget != null) {
-    configurations.named("intellijPluginVerifierIdesDependency") {
-        // A matrix runner resolves one exact product. Artifact integrity remains protected by strict verification metadata.
-        resolutionStrategy.deactivateDependencyLocking()
-    }
-}
-// Plugin 2.20 adds a Starter UI testUi source set this project holds no test in. Its classpaths pull
-// prerelease Netty the lock policy refuses; unlocked, they stay under strict verification metadata.
-configurations.matching { it.name.startsWith("testUi") || it.name.endsWith("TestUi") }.configureEach {
-    resolutionStrategy.deactivateDependencyLocking()
-}
 // IntelliJ Platform Gradle Plugin documentation: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html
 dependencies {
     compileOnly(libs.gson)

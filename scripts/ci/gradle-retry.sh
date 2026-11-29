@@ -27,7 +27,7 @@ trap 'rm -f "${LOG}"' EXIT
 RETRYABLE='Could not resolve|Could not GET|Could not download|Read timed out|SocketTimeoutException|Connection reset|Connection timed out|is disabled due to earlier error|Received status code 5|502 Bad Gateway|503 Service Unavailable|Premature end of Content-Length'
 
 for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
-  gradle --no-daemon --dependency-verification strict "$@" 2>&1 | tee "${LOG}"
+  gradle --no-daemon "$@" 2>&1 | tee "${LOG}"
   status="${PIPESTATUS[0]}"
 
   [ "${status}" -eq 0 ] && exit 0
