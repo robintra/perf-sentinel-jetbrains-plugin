@@ -52,7 +52,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         # Restoring the Gradle cache lands after the cleanup step above and refills the disk:
         # the cache now carries every pinned IDE archive and exhausted the runner without it.
-        with: {gradle-version: "9.9.2", cache-read-only: true}
+        with: {gradle-version: "9.9.3", cache-read-only: true}
       - name: Validate immutable inputs and Gradle dependencies
         run: |
           mkdir -p build/security
@@ -71,20 +71,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITLEAKS_VERSION: 8.30.1
-      - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1
         with:
-          version: 1.32.0
+          version: 1.33.1
           collect: workflows
           online-audits: false
           advanced-security: false
           annotations: true
-      - uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: spdx-json
           output-file: build/security/source.spdx.json
           artifact-name: plugin-source-sbom.spdx.json
-          syft-version: v1.57.1
+          syft-version: v1.57.2
           dependency-snapshot: false
           upload-artifact: false
           upload-release-assets: false
@@ -131,7 +131,7 @@ jobs:
           results_format: sarif
           repo_token: ${{ github.token }}
           publish_results: true
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: build/security/scorecard.sarif
           category: security-audit/scorecard
@@ -169,7 +169,7 @@ jobs:
           use-annotations: false
           post-pr-comment: false
           push-fixes: none
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: build/security/qodana-jvm/qodana.sarif.json
           category: qodana-jvm

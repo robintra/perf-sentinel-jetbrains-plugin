@@ -52,7 +52,7 @@ dependencies {
 
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
-        intellijIdea("2025.3.6.2")
+        intellijIdea("2025.3.6.3")
         testFramework(TestFrameworkType.Platform)
         testFramework(TestFrameworkType.Plugin.Java)
         bundledPlugin("com.intellij.java")
@@ -95,14 +95,14 @@ idea {
 
 val runRider = intellijPlatformTesting.runIde.register("runRider") {
     type = IntelliJPlatformType.Rider
-    version = "2025.3.5.3"
+    version = "2025.3.5.4"
     useInstaller = false
     splitMode = false
 }
 
 val runRider262 = intellijPlatformTesting.runIde.register("runRider262") {
     type = IntelliJPlatformType.Rider
-    version = "2026.2.4.1"
+    version = "2026.2.5.1"
     useInstaller = false
     splitMode = false
 }
@@ -141,7 +141,7 @@ val testRiderBackend = tasks.register<Exec>("testRiderBackend") {
 
 intellijPlatformTesting.testIde.register("testPyCharm253") {
     type = IntelliJPlatformType.PyCharmProfessional
-    version = "2025.3.6.2"
+    version = "2025.3.6.3"
     useInstaller = false
     testFramework(TestFrameworkType.Platform)
     task {
@@ -153,7 +153,7 @@ intellijPlatformTesting.testIde.register("testPyCharm253") {
 
 intellijPlatformTesting.testIde.register("testPhpStorm253") {
     type = IntelliJPlatformType.PhpStorm
-    version = "2025.3.6.2"
+    version = "2025.3.6.3"
     useInstaller = false
     testFramework(TestFrameworkType.Platform, "253.33813.55")
     task {
@@ -165,7 +165,7 @@ intellijPlatformTesting.testIde.register("testPhpStorm253") {
 
 intellijPlatformTesting.testIde.register("testRustRover253") {
     type = IntelliJPlatformType.RustRover
-    version = "2025.3.7.1"
+    version = "2025.3.7.2"
     useInstaller = false
     testFramework(TestFrameworkType.Platform, "253.33813.55")
     task {
@@ -178,7 +178,7 @@ intellijPlatformTesting.testIde.register("testRustRover253") {
 
 intellijPlatformTesting.testIde.register("testRustRover262") {
     type = IntelliJPlatformType.RustRover
-    version = "2026.2.5"
+    version = "2026.2.6.1"
     useInstaller = false
     testFramework(TestFrameworkType.Platform, "262.8665.337")
     task {
@@ -191,7 +191,7 @@ intellijPlatformTesting.testIde.register("testRustRover262") {
 
 intellijPlatformTesting.testIde.register("testRubyMine253") {
     type = IntelliJPlatformType.RubyMine
-    version = "2025.3.6.2"
+    version = "2025.3.6.3"
     useInstaller = false
     testFramework(TestFrameworkType.Platform, "253.33813.55")
     task {
@@ -204,7 +204,7 @@ intellijPlatformTesting.testIde.register("testRubyMine253") {
 
 intellijPlatformTesting.testIde.register("testWebStorm253") {
     type = IntelliJPlatformType.WebStorm
-    version = "2025.3.6.2"
+    version = "2025.3.6.3"
     useInstaller = false
     testFramework(TestFrameworkType.Platform, "253.33813.55")
     plugins {
@@ -221,7 +221,7 @@ intellijPlatformTesting.testIde.register("testWebStorm253") {
 
 intellijPlatformTesting.testIde.register("testGoLand253") {
     type = IntelliJPlatformType.GoLand
-    version = "2025.3.5.2"
+    version = "2025.3.5.3"
     useInstaller = false
     testFramework(TestFrameworkType.Platform)
     task {
@@ -325,22 +325,22 @@ intellijPlatform {
     pluginVerification {
         ignoredProblemsFile = file("gradle/verifier-ignored-problems.txt")
         ides {
-            if (verifyTarget("idea-253")) create(IntelliJPlatformType.IntellijIdea, "2025.3.6.2")
-            if (verifyTarget("idea-262")) create(IntelliJPlatformType.IntellijIdea, "2026.2.5")
-            if (verifyTarget("rider-253")) create(IntelliJPlatformType.Rider, "2025.3.5.3") { useInstaller = false }
-            if (verifyTarget("rider-262")) create(IntelliJPlatformType.Rider, "2026.2.4.1") { useInstaller = false }
-            if (verifyTarget("python-253")) create(IntelliJPlatformType.PyCharmProfessional, "2025.3.6.2")
-            if (verifyTarget("python-262")) create(IntelliJPlatformType.PyCharm, "2026.2.5")
-            if (verifyTarget("php-253")) create(IntelliJPlatformType.PhpStorm, "2025.3.6.2")
-            if (verifyTarget("php-262")) create(IntelliJPlatformType.PhpStorm, "2026.2.5")
-            if (verifyTarget("rust-253")) create(IntelliJPlatformType.RustRover, "2025.3.7.1")
-            if (verifyTarget("rust-262")) create(IntelliJPlatformType.RustRover, "2026.2.5")
-            if (verifyTarget("ruby-253")) create(IntelliJPlatformType.RubyMine, "2025.3.6.2")
-            if (verifyTarget("ruby-262")) create(IntelliJPlatformType.RubyMine, "2026.2.5")
-            if (verifyTarget("web-253")) create(IntelliJPlatformType.WebStorm, "2025.3.6.2")
-            if (verifyTarget("web-262")) create(IntelliJPlatformType.WebStorm, "2026.2.5")
-            if (verifyTarget("go-253")) create(IntelliJPlatformType.GoLand, "2025.3.5.2")
-            if (verifyTarget("go-262")) create(IntelliJPlatformType.GoLand, "2026.2.5")
+            if (verifyTarget("idea-253")) create(IntelliJPlatformType.IntellijIdea, "2025.3.6.3")
+            if (verifyTarget("idea-262")) create(IntelliJPlatformType.IntellijIdea, "2026.2.5.1")
+            if (verifyTarget("rider-253")) create(IntelliJPlatformType.Rider, "2025.3.5.4") { useInstaller = false }
+            if (verifyTarget("rider-262")) create(IntelliJPlatformType.Rider, "2026.2.5.1") { useInstaller = false }
+            if (verifyTarget("python-253")) create(IntelliJPlatformType.PyCharmProfessional, "2025.3.6.3")
+            if (verifyTarget("python-262")) create(IntelliJPlatformType.PyCharm, "2026.2.5.1")
+            if (verifyTarget("php-253")) create(IntelliJPlatformType.PhpStorm, "2025.3.6.3")
+            if (verifyTarget("php-262")) create(IntelliJPlatformType.PhpStorm, "2026.2.5.1")
+            if (verifyTarget("rust-253")) create(IntelliJPlatformType.RustRover, "2025.3.7.2")
+            if (verifyTarget("rust-262")) create(IntelliJPlatformType.RustRover, "2026.2.6.1")
+            if (verifyTarget("ruby-253")) create(IntelliJPlatformType.RubyMine, "2025.3.6.3")
+            if (verifyTarget("ruby-262")) create(IntelliJPlatformType.RubyMine, "2026.2.5.1")
+            if (verifyTarget("web-253")) create(IntelliJPlatformType.WebStorm, "2025.3.6.3")
+            if (verifyTarget("web-262")) create(IntelliJPlatformType.WebStorm, "2026.2.5.1")
+            if (verifyTarget("go-253")) create(IntelliJPlatformType.GoLand, "2025.3.5.3")
+            if (verifyTarget("go-262")) create(IntelliJPlatformType.GoLand, "2026.2.5.1")
         }
     }
 }
