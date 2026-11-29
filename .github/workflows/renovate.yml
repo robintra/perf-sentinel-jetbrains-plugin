@@ -2,8 +2,7 @@ name: Renovate
 
 # Self-hosted Renovate. It runs from main only and never on a pull request, so no
 # proposed change can reach the App key the renovate environment holds. Renovate
-# pushes with the App token, which lets CI run on its branches; the sync hook only
-# reads public release data and gets the read-only workflow token instead.
+# pushes with the App token, which lets CI run on its branches.
 
 on:
   schedule:
@@ -12,7 +11,7 @@ on:
     - cron: '17 5 * * *'
   workflow_dispatch:
 
-# Read-only: the hook only reads public release metadata; Renovate writes with the App token.
+# Read-only: Renovate writes with the App token, never with this workflow token.
 permissions:
   contents: read
 
