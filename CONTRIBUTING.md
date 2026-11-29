@@ -5,9 +5,9 @@ request focused and explain the user-visible behavior it changes.
 
 ## Before opening a pull request
 
-Use Java 21, Gradle 9.7, Python 3, and the .NET SDK `global.json` pins. The dependency locks
-and verification metadata are part of the source. Do not update them unless the
-pull request intentionally changes dependencies.
+Use Java 21, Gradle 9.7, Python 3, and the .NET SDK `global.json` pins. The NuGet locks are
+part of the source. Do not update them unless the pull request intentionally changes
+dependencies.
 
 On any platform, run the lightweight repository checks:
 
@@ -18,10 +18,10 @@ python3 scripts/check-analysis-config.py
 actionlint
 ```
 
-Run the JVM and frontend checks with the locked Gradle inputs:
+Run the JVM and frontend checks:
 
 ```shell
-./gradlew --no-daemon --dependency-verification strict \
+./gradlew --no-daemon \
   compileKotlin :rider-frontend:compileKotlin test koverXmlReport buildPlugin
 python3 scripts/inspect-plugin-zip.py build/distributions/perf-sentinel-0.1.0.zip
 ```

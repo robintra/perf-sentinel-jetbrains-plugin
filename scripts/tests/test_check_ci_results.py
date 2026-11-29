@@ -130,7 +130,6 @@ class CiWorkflowTests(unittest.TestCase):
             self.assertIn(f"verifier-target: {target}", self.text)
         self.assertIn('gradleProperty("pluginVerifierTarget")', self.build)
         self.assertIn("unknown pluginVerifierTarget", self.build)
-        self.assertIn("deactivateDependencyLocking()", self.build)
 
     def test_uses_pinned_actions_and_read_only_default_permissions(self):
         self.assertIn("permissions:\n  contents: read", self.text)

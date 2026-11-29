@@ -16,13 +16,13 @@ $(error VERSION must be an exact stable semantic version)
 endif
 endif
 
-GRADLE_FLAGS := --no-daemon --dependency-verification strict
+GRADLE_FLAGS := --no-daemon
 LANGUAGE_TESTS := testPyCharm253 testPhpStorm253 testRustRover253 testRustRover262 testRubyMine253 testWebStorm253 testGoLand253
 PLUGIN_VERSION ?= 0.1.0
 PLUGIN_ZIP ?= $(ROOT)/build/distributions/perf-sentinel-$(PLUGIN_VERSION).zip
 RIDER_PROJECT := src/dotnet/PerfSentinel.Rider.Tests/PerfSentinel.Rider.Tests.csproj
 NUGET_CONFIG := src/dotnet/NuGet.Config
-LOCK_INPUTS := gradle.lockfile protocol/gradle.lockfile rider-frontend/gradle.lockfile gradle/verification-metadata.xml src/dotnet/PerfSentinel.Rider/packages.lock.json src/dotnet/PerfSentinel.Rider.Tests/packages.lock.json
+LOCK_INPUTS := src/dotnet/PerfSentinel.Rider/packages.lock.json src/dotnet/PerfSentinel.Rider.Tests/packages.lock.json
 
 .PHONY: badge-check check-disk check-locks verify-fast verify security release-check
 

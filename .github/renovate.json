@@ -7,7 +7,9 @@
     "custom.regex",
     "github-actions"
   ],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "ignoreUnstable": true,
   "osvVulnerabilityAlerts": false,
   "respectLatest": true,
@@ -51,7 +53,7 @@
       "groupName": "ordinary-build-dependencies"
     },
     {
-      "description": "Group ordinary non-major Gradle updates apart: their locks and verification metadata need a relock Renovate cannot run",
+      "description": "Group ordinary non-major Gradle updates, the wrapper with them",
       "matchManagers": [
         "gradle",
         "gradle-wrapper"
@@ -63,7 +65,7 @@
       "groupName": "gradle-dependencies"
     },
     {
-      "description": "Give every JetBrains IDE its own pull request: a test IDE needs a relock Renovate cannot run, a verifier-only one does not",
+      "description": "Give every JetBrains IDE its own pull request, so an IDE that breaks the build holds back no other",
       "matchDatasources": [
         "custom.jetbrains-products"
       ],

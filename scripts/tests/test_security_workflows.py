@@ -53,7 +53,7 @@ class DailySecurityWorkflowTests(unittest.TestCase):
             "fetch-depth: 0",
             "persist-credentials: false",
             "scripts/check-supply-chain.py",
-            "--dependency-verification strict dependencies :protocol:dependencies :rider-frontend:dependencies --configuration runtimeClasspath",
+            "gradle --no-daemon dependencies :protocol:dependencies :rider-frontend:dependencies --configuration runtimeClasspath",
             "--locked-mode",
             "NuGetAuditMode=all",
             "--config=osv-scanner.toml",
@@ -125,45 +125,6 @@ class RenovateWorkflowTests(unittest.TestCase):
         self.assertNotIn("dryRun", self.global_config)
 
 
-class RelockWorkflowTests(unittest.TestCase):
-    """The job that runs the updated build never holds the App key, and the one that does runs no build."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.text = (WORKFLOWS / "relock.yml").read_text(encoding="utf-8")
-        cls.relock = cls.text.split("\n  relock:\n", 1)[1].split("\n  push:\n", 1)[0]
-        cls.push = cls.text.split("\n  push:\n", 1)[1]
-
-    def test_runs_only_on_demand(self):
-        triggers = self.text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
-        self.assertIn("workflow_dispatch:", triggers)
-        self.assertNotIn("pull_request", triggers)
-        self.assertIn("permissions:\n  contents: read\n", self.text)
-
-    def test_the_build_runs_without_secrets_or_the_renovate_environment(self):
-        self.assertIn("python3 tooling/scripts/ci/relock.py", self.relock)
-        self.assertNotIn("--write-verification-metadata", self.relock)
-        self.assertNotIn("secrets.", self.relock)
-        self.assertNotIn("environment:", self.relock)
-        self.assertNotIn(": write", self.relock)
-
-    def test_the_key_holder_runs_no_build_and_only_moves_locks(self):
-        self.assertIn("    environment: renovate\n", self.push)
-        self.assertNotIn("gradle ", self.push)
-        self.assertIn("git apply --summary", self.push)
-        self.assertIn("gradle.lockfile|protocol/gradle.lockfile|rider-frontend/gradle.lockfile|gradle/verification-metadata.xml) ;;", self.push)
-        self.assertEqual(["contents"], re.findall(r"permission-([a-z-]+): write", self.push))
-        self.assertNotIn("--force", self.push)
-
-    def test_the_relock_commit_is_signed_and_never_forced(self):
-        # main requires signed commits: a git push from the runner lands unsigned, an API commit does not.
-        self.assertIn("createCommitOnBranch", self.push)
-        self.assertIn('"expectedHeadOid": os.environ["SHA"]', self.push)
-        self.assertIn("SHA: ${{ needs.relock.outputs.sha }}", self.push)
-        self.assertNotIn("git push", self.push)
-        self.assertNotIn("git commit", self.push)
-
-
 class CodeQLWorkflowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -183,7 +144,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(2, len(re.findall(pinned(f"{CODEQL}/analyze"), self.text)))
         self.assertEqual(2, self.text.count("build-mode: manual"))
         self.assertEqual(2, self.text.count("queries: +security-extended"))
-        self.assertIn("gradle --no-daemon --no-build-cache --dependency-verification strict compileKotlin :protocol:rdgen :rider-frontend:compileKotlin", self.text)
+        self.assertIn("gradle --no-daemon --no-build-cache compileKotlin :protocol:rdgen :rider-frontend:compileKotlin", self.text)
         self.assertIn("dotnet restore src/dotnet/PerfSentinel.Rider.Tests/PerfSentinel.Rider.Tests.csproj --locked-mode", self.text)
         self.assertIn("dotnet build src/dotnet/PerfSentinel.Rider.Tests/PerfSentinel.Rider.Tests.csproj --configuration Release --no-restore", self.text)
         self.assertIn("category: /language:java-kotlin", self.text)
@@ -215,7 +176,7 @@ class DependencySubmissionWorkflowTests(unittest.TestCase):
         self.assertRegex(self.text, pinned("gradle/actions/dependency-submission"))
         self.assertIn("dependency-graph: generate-and-submit", self.text)
         self.assertIn("dependency-resolution-task: dependencies :protocol:dependencies :rider-frontend:dependencies", self.text)
-        self.assertIn("additional-arguments: --configuration runtimeClasspath --dependency-verification strict", self.text)
+        self.assertIn("additional-arguments: --configuration runtimeClasspath", self.text)
         self.assertIn("validate-wrappers: true", self.text)
         self.assertIn("persist-credentials: false", self.text)
 

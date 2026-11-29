@@ -90,7 +90,7 @@ jobs:
       - name: Verify signature, identity, SBOM and identical public bytes
         run: |
           set -euo pipefail
-          gradle --no-daemon --dependency-verification strict help
+          gradle --no-daemon help
           SIGNER="$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains/marketplace-zip-signer/0.1.43" -name 'marketplace-zip-signer-0.1.43-cli.jar' -type f -print -quit)"
           test -n "$SIGNER"
           python3 scripts/verify-release.py verify \

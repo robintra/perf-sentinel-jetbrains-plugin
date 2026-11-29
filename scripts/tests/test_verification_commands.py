@@ -3,23 +3,10 @@ import re
 import subprocess
 import tempfile
 import unittest
-import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-
-# useInstaller = false leaves a test IDE without a runtime, so the platform plugin resolves
-# com.jetbrains:jbr for whichever machine runs it. build.gradle.kts keeps that coordinate out
-# of dependency locking, which leaves this table as the only thing tying an IDE version to the
-# runtime its checksums must cover, and a bump red here until both have moved.
-TEST_IDE_RUNTIMES = {
-    "2025.3.5.2": "jbr_jcef-21.0.11-{platform}-b1163.125",
-    "2025.3.6.2": "jbr_jcef-21.0.11-{platform}-b1163.125",
-    "2025.3.7.1": "jbr_jcef-21.0.11-{platform}-b1163.125",
-    "2026.2.5": "jbr_jcef-25.0.4.1-{platform}-b508.41",
-}
-
 
 def first_group(pattern: str, text: str, flags: int = 0) -> str:
     """The first capture of a pattern the test expects to find."""
@@ -30,32 +17,6 @@ def first_group(pattern: str, text: str, flags: int = 0) -> str:
 
 
 class VerificationCommandTests(unittest.TestCase):
-    def test_verification_metadata_pins_a_runtime_for_every_test_ide(self):
-        build = (REPOSITORY / "build.gradle.kts").read_text(encoding="utf-8")
-        registered = {
-            first_group(r'version = "([^"]+)"', block)
-            for block in build.split("intellijPlatformTesting.testIde.register(")[1:]
-        }
-        self.assertEqual(
-            set(TEST_IDE_RUNTIMES),
-            registered,
-            "a test IDE moved: read the new runtimeBuild out of the platform and pin its "
-            "com.jetbrains:jbr checksums, which dependency locking never records",
-        )
-        namespace = {"v": "https://schema.gradle.org/dependency-verification"}
-        root = ElementTree.parse(REPOSITORY / "gradle" / "verification-metadata.xml").getroot()
-        pinned = {
-            component.get("version")
-            for component in root.findall(".//v:component", namespace)
-            if (component.get("group"), component.get("name")) == ("com.jetbrains", "jbr")
-        }
-        required = {
-            runtime.format(platform=platform)
-            for runtime in TEST_IDE_RUNTIMES.values()
-            for platform in ("linux-x64", "osx-aarch64", "windows-x64")
-        }
-        self.assertEqual(set(), required - pinned)
-
     def test_hosted_workflows_use_the_action_managed_gradle_distribution(self):
         # The wrapper's version, not a literal: Renovate moves both, never this test.
         wrapper = (REPOSITORY / "gradle" / "wrapper" / "gradle-wrapper.properties").read_text(encoding="utf-8")
@@ -72,19 +33,6 @@ class VerificationCommandTests(unittest.TestCase):
                 self.assertEqual(setup_count, text.count(f'gradle-version: "{version}"'))
                 self.assertNotIn("./gradlew", text)
                 self.assertNotIn("gradlew.bat", text)
-
-    def test_windows_runtime_is_verified_for_hosted_rider_builds(self):
-        metadata = (REPOSITORY / "gradle" / "verification-metadata.xml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn(
-            'version="jbr_jcef-21.0.11-windows-x64-b1163.116"',
-            metadata,
-        )
-        self.assertIn(
-            'value="40a305663ded81fd49f11bb314253026df6a54b18e919bea2fc184c8f72ef23b"',
-            metadata,
-        )
 
     def test_heavy_linux_jobs_free_unused_hosted_toolchains_before_gradle(self):
         workflow = (REPOSITORY / ".github" / "workflows" / "ci.yml").read_text(
@@ -141,7 +89,6 @@ class VerificationCommandTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         output = result.stdout
         for expected in (
-            "--dependency-verification strict",
             "compileKotlin",
             "testPyCharm253",
             "testPhpStorm253",
@@ -337,18 +284,19 @@ class VerificationCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "Makefile").write_bytes((REPOSITORY / "Makefile").read_bytes())
-            lock = root / "gradle.lockfile"
+            lock = root / "src/dotnet/PerfSentinel.Rider/packages.lock.json"
+            lock.parent.mkdir(parents=True)
             lock.write_text("before\n", encoding="utf-8")
             for command in (
                 ["git", "init", "-q"],
                 ["git", "config", "user.email", "fixture@example.test"],
                 ["git", "config", "user.name", "Fixture"],
-                ["git", "add", "Makefile", "gradle.lockfile"],
+                ["git", "add", "Makefile", str(lock)],
                 ["git", "commit", "-qm", "fixture"],
             ):
                 subprocess.run(command, cwd=root, check=True)
             lock.write_text("after\n", encoding="utf-8")
-            subprocess.run(["git", "add", "gradle.lockfile"], cwd=root, check=True)
+            subprocess.run(["git", "add", str(lock)], cwd=root, check=True)
             result = subprocess.run(
                 ["make", "--no-print-directory", "check-locks"],
                 cwd=root,
@@ -358,7 +306,7 @@ class VerificationCommandTests(unittest.TestCase):
             )
         self.assertNotEqual(0, result.returncode)
         self.assertNotIn("No rule", result.stderr)
-        self.assertIn("gradle.lockfile", result.stdout)
+        self.assertIn("packages.lock.json", result.stdout)
 
 
 if __name__ == "__main__":

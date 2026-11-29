@@ -510,7 +510,7 @@ jobs:
       - name: Build the unsigned plugin and Rider frontend
         shell: pwsh
         run: >-
-          gradle --no-daemon --no-build-cache --dependency-verification strict
+          gradle --no-daemon --no-build-cache
           clean :rider-frontend:test buildPlugin -PriderConfiguration=Release
       - name: Restore locked Rider tests
         shell: pwsh
