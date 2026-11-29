@@ -7,7 +7,9 @@
     "custom.regex",
     "github-actions"
   ],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "ignoreUnstable": true,
   "osvVulnerabilityAlerts": false,
   "respectLatest": true,
