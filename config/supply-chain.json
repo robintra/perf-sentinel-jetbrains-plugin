@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-24T17:54:35Z",
+  "auditedAt": "2026-11-29T08:58:21Z",
   "approvedNuGetSources": [
     "https://api.nuget.org/v3/index.json"
   ],
@@ -519,9 +519,9 @@
     {
       "name": "Renovate image",
       "kind": "container",
-      "version": "sha256:f88c659a3fbec410e4661cfc1f3a1c1a848c421c81418cd5d6f491c05cf4412e",
-      "release": "44.258.1",
-      "releasedAt": "2026-11-23T10:42:28Z",
+      "version": "sha256:fee4fdbe137e25cfaa5f4a53f6be4869afae9fd6e32dc94c8855554d8f020f89",
+      "release": "45.4.0",
+      "releasedAt": "2026-11-28T19:43:40Z",
       "source": "https://hub.docker.com/r/renovate/renovate",
       "declaration": ".github/workflows/renovate.yml#renovate-version"
     }
