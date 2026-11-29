@@ -15,7 +15,6 @@ On any platform, run the lightweight repository checks:
 python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
 python3 scripts/check-supply-chain.py
 python3 scripts/check-analysis-config.py
-python3 scripts/check-dependency-automation.py
 actionlint
 ```
 

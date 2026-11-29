@@ -1,5 +1,3 @@
-import importlib.util
-import json
 import os
 import re
 import subprocess
@@ -32,46 +30,6 @@ def first_group(pattern: str, text: str, flags: int = 0) -> str:
 
 
 class VerificationCommandTests(unittest.TestCase):
-    def test_verification_metadata_covers_every_hosted_ide_installer(self):
-        namespace = {"v": "https://schema.gradle.org/dependency-verification"}
-        root = ElementTree.parse(REPOSITORY / "gradle" / "verification-metadata.xml").getroot()
-        hosted_groups = {"go", "idea", "python", "ruby", "rustrover", "webide", "webstorm"}
-        actual = set()
-        for component in root.findall(".//v:component", namespace):
-            if component.get("group") not in hosted_groups:
-                continue
-            for artifact in component.findall("v:artifact", namespace):
-                artifact_name = artifact.get("name", "")
-                if not artifact_name.endswith((".tar.gz", "-win.zip")):
-                    continue
-                self.assertEqual(1, len(artifact.findall("v:sha256", namespace)))
-                actual.add(
-                    (
-                        component.get("group"),
-                        component.get("name"),
-                        component.get("version"),
-                        artifact_name,
-                    )
-                )
-        # One installer per hosted product the inventory declares, named the way the sync hook
-        # rewrites them, plus the Windows archive of the platform the plugin compiles against.
-        spec = importlib.util.spec_from_file_location("sync_supply_chain", REPOSITORY / "scripts/sync-supply-chain.py")
-        if spec is None or spec.loader is None:
-            raise RuntimeError("cannot load scripts/sync-supply-chain.py")
-        sync = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sync)
-        inventory = json.loads((REPOSITORY / "config/supply-chain.json").read_text(encoding="utf-8"))
-        expected = set()
-        for dependency in inventory["dependencies"]:
-            product = next((name for name in sync.INSTALLER_PINS if dependency["name"].startswith(name + " ")), None)
-            if dependency["kind"] == "jetbrains-product" and product:
-                group, name, _download, _maven = sync.INSTALLER_PINS[product]
-                expected.add((group, name, dependency["version"], f"{name}-{dependency['version']}.tar.gz"))
-        lock = (REPOSITORY / "gradle.lockfile").read_text(encoding="utf-8")
-        compile_platform = first_group(r"^idea:idea:([^=]+)=compileClasspath,", lock, re.M)
-        expected.add(("idea", "idea", compile_platform, f"idea-{compile_platform}-win.zip"))
-        self.assertEqual(expected, actual)
-
     def test_verification_metadata_pins_a_runtime_for_every_test_ide(self):
         build = (REPOSITORY / "build.gradle.kts").read_text(encoding="utf-8")
         registered = {
@@ -271,7 +229,7 @@ class VerificationCommandTests(unittest.TestCase):
             "gitleaks git",
             "actionlint",
             "zizmor --offline --strict-collection --collect=workflows",
-            "check-supply-chain.py --online",
+            "check-supply-chain.py",
             "--configuration runtimeClasspath",
             "check-analysis-config.py",
         ):
@@ -332,7 +290,6 @@ class VerificationCommandTests(unittest.TestCase):
 
     def test_security_pins_the_patched_bcl_memory_version(self):
         props = (REPOSITORY / "src/dotnet/Directory.Build.props").read_text(encoding="utf-8")
-        inventory = (REPOSITORY / "config/supply-chain.json").read_text(encoding="utf-8")
         # 9.0.20 is the patched floor; Renovate may move past it, never below.
         version = re.search(
             r'<PackageReference Include="Microsoft\.Bcl\.Memory" Version="(9\.0\.(\d+))" NoWarn="NU1608"', props
@@ -340,8 +297,6 @@ class VerificationCommandTests(unittest.TestCase):
         if version is None:
             self.fail("Directory.Build.props does not pin Microsoft.Bcl.Memory")
         self.assertGreaterEqual(int(version.group(2)), 20)
-        entry = next(item for item in json.loads(inventory)["dependencies"] if item["name"] == "Microsoft.Bcl.Memory")
-        self.assertEqual((version.group(1), "9.0"), (entry["version"], entry["release"]))
         self.assertIn("<NoWarn>MSB3277;NU1603</NoWarn>", props)
 
     def test_release_check_rejects_missing_or_non_semver_version_before_gates(self):

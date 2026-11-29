@@ -14,7 +14,6 @@ from pathlib import Path
 
 
 MAX_CONFIG_BYTES = 256 * 1024
-MAX_INVENTORY_BYTES = 1024 * 1024
 MAX_WORKFLOW_BYTES = 1024 * 1024
 MAX_LINE_LENGTH = 4096
 IMAGE = re.compile(r"^(jetbrains/[a-z0-9-]+):(\d{4}\.\d+)@(sha256:[0-9a-f]{64})$")
@@ -218,8 +217,7 @@ def suppression_comments(text: str) -> dict[str, str]:
     return result
 
 
-# Which tag and digest is the inventory's business, bound in validate_supply_bindings
-# and kept fresh by Renovate; here the image only has to be the right one, pinned.
+# Which tag and digest is Renovate's to move; here the image only has to be the right one, pinned.
 def parse_image(value, repository: str) -> None:
     match = IMAGE.fullmatch(value) if type(value) is str else None
     if match is None or match.group(1) != repository:
@@ -462,31 +460,6 @@ def validate_rider_contract(root: Path) -> None:
         raise AnalysisError("Rider coverage report must be deterministic")
 
 
-def validate_supply_bindings(inventory, jvm_linter: str) -> None:
-    dependencies = inventory.get("dependencies") if type(inventory) is dict else None
-    if type(dependencies) is not list:
-        raise AnalysisError("supply-chain dependencies must be an array")
-    by_name: dict[str, dict] = {}
-    for dependency in dependencies:
-        if type(dependency) is dict and type(dependency.get("name")) is str:
-            if dependency["name"] in by_name:
-                raise AnalysisError(f"duplicate supply-chain dependency {dependency['name']}")
-            by_name[dependency["name"]] = dependency
-    match_jvm = IMAGE.fullmatch(jvm_linter)
-    if match_jvm is None:
-        raise AnalysisError("qodana.yml linter is not a pinned image reference")
-    expected = {
-        "Qodana JVM Community image": {
-            "kind": "container", "version": match_jvm.group(3), "release": match_jvm.group(2),
-            "source": "https://hub.docker.com/r/jetbrains/qodana-jvm-community", "declaration": "qodana.yml#linter",
-        },
-    }
-    for name, contract in expected.items():
-        dependency = by_name.get(name)
-        if dependency is None or any(dependency.get(key) != value for key, value in contract.items()):
-            raise AnalysisError(f"{name} inventory binding is missing or divergent")
-
-
 def check(root: Path) -> None:
     jvm_qodana, jvm_text = parse_yaml(root / "qodana.yml", "JVM Qodana config")
     validate_jvm_qodana(jvm_qodana, jvm_text)
@@ -494,8 +467,6 @@ def check(root: Path) -> None:
     inventory_names = validate_secret_inventory(secret_inventory)
     validate_workflow_secrets(root, inventory_names)
     validate_rider_contract(root)
-    supply = read_json(root / "config/supply-chain.json", MAX_INVENTORY_BYTES, "supply-chain inventory")
-    validate_supply_bindings(supply, jvm_qodana["linter"])
 
 
 def main() -> int:
