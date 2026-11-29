@@ -11799,12 +11799,12 @@
             <sha256 value="6b88fe0a4f4f4f724897fef55bd5fa7b7248bf43cd8a74baae18c26411bf823b" origin="Verified from JetBrains checksum"/>
          </artifact>
       </component>
-      <component group="idea" name="idea" version="2026.2.5">
-         <artifact name="idea-2026.2.5-aarch64.dmg">
-            <sha256 value="db52c74ed2a997f7790431ce9fc968581208c90ccc42ed834024f6173154c441" origin="Verified from JetBrains checksum"/>
+      <component group="idea" name="idea" version="2026.2.5.1">
+         <artifact name="idea-2026.2.5.1-aarch64.dmg">
+            <sha256 value="e4f29ca566b5039ad434688ac6d0b08010e521a07d7a2476f9a16641cd6641cd" origin="Verified from JetBrains checksum"/>
          </artifact>
-         <artifact name="idea-2026.2.5.tar.gz">
-            <sha256 value="2b3404a9b5ce20f07fde95be93446f288ee27eef12cf50728bfec305f29828ba" origin="Verified from JetBrains checksum"/>
+         <artifact name="idea-2026.2.5.1.tar.gz">
+            <sha256 value="467479f99e04f690076d9a6630b1a4de6aa17e58a17e40a40335f7ed19830f83" origin="Verified from JetBrains checksum"/>
          </artifact>
       </component>
       <component group="io.github.classgraph" name="classgraph" version="4.8.181">
