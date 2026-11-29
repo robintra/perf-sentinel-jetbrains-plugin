@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-24T17:54:35Z",
+  "auditedAt": "2026-11-29T08:48:47Z",
   "approvedNuGetSources": [
     "https://api.nuget.org/v3/index.json"
   ],
@@ -130,8 +130,8 @@
     {
       "name": "PyCharm 2025.3",
       "kind": "jetbrains-product",
-      "version": "2025.3.6.2",
-      "releasedAt": "2026-10-30",
+      "version": "2025.3.6.3",
+      "releasedAt": "2026-11-24",
       "source": "https://data.services.jetbrains.com/products/releases?code=PCP&type=release",
       "declaration": "build.gradle.kts#PyCharm 2025.3"
     },
