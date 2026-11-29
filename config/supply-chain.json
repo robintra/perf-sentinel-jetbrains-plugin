@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-24T17:54:35Z",
+  "auditedAt": "2026-11-29T08:58:57Z",
   "approvedNuGetSources": [
     "https://api.nuget.org/v3/index.json"
   ],
@@ -503,10 +503,10 @@
     {
       "name": "renovatebot/github-action",
       "kind": "github-action",
-      "version": "ebcbb513d07ead4d9c0c2139064301db05e84a3e",
-      "release": "v46.3.15",
-      "releasedAt": "2026-11-24T06:21:21Z",
-      "source": "https://github.com/renovatebot/github-action/releases/tag/v46.3.15"
+      "version": "1376d90bcd3a4d4e7393ae762eea56ac684aee38",
+      "release": "v48.0.0",
+      "releasedAt": "2026-11-27T10:50:19Z",
+      "source": "https://github.com/renovatebot/github-action/releases/tag/v48.0.0"
     },
     {
       "name": "actions/create-github-app-token",
