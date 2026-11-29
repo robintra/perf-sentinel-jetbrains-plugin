@@ -235,6 +235,27 @@ class SyncSupplyChainTest(unittest.TestCase):
         repushed = FeedClient({"digest": "sha256:" + "e" * 64, "last_updated": "2026-11-20T00:00:00Z"})
         self.assertEqual({}, module.online_metadata(repushed, module.load_checker(), dependency))
 
+    def test_a_maven_release_date_is_the_pom_last_modified_of_the_declared_version(self):
+        module = load_sync()
+
+        class HeadClient:
+            urls = []
+
+            def get(self, url, method="GET"):
+                self.urls.append((method, url))
+                return b"", {"Last-Modified": "Sat, 07 Nov 2026 23:55:36 GMT"}
+
+        client = HeadClient()
+        dependency = {"name": "Jackson BOM", "kind": "maven", "version": "2.23.0", "releasedAt": "2026-10-17"}
+
+        metadata = module.online_metadata(client, module.load_checker(), dependency)
+
+        self.assertEqual({"releasedAt": "2026-11-07T23:55:36Z"}, metadata)
+        self.assertEqual([(
+            "HEAD",
+            "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-bom/2.23.0/jackson-bom-2.23.0.pom",
+        )], client.urls)
+
     def test_an_audited_tool_release_follows_the_version_renovate_moved(self):
         module = load_sync()
         for name, release, version, tag in (

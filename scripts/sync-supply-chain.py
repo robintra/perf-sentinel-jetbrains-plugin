@@ -25,6 +25,7 @@ import json
 import re
 import sys
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 USES = re.compile(
@@ -230,6 +231,15 @@ def online_metadata(client, checker, dependency, gradle_version=None) -> dict[st
             f"https://hub.docker.com/v2/repositories/{checker.CONTAINER_REPOSITORIES[name]}/tags/{dependency['release']}"
         )
         return {"releasedAt": tag["last_updated"]} if tag.get("digest") == dependency["version"] else {}
+    if kind == "maven" and name in checker.MAVEN_COORDINATES:
+        # The POM's Last-Modified, the same instant check-supply-chain.py validates.
+        group, artifact = checker.MAVEN_COORDINATES[name]
+        version = dependency["version"]
+        _, headers = client.get(
+            f"https://repo.maven.apache.org/maven2/{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom",
+            method="HEAD",
+        )
+        return {"releasedAt": instant(parsedate_to_datetime(headers["Last-Modified"]).astimezone(UTC).isoformat())}
     repo = name if kind == "github-action" else checker.GITHUB_REPOS.get(name)
     if kind == "audited-tool" and repo:
         # A tool's version is its own declaration, moved by Renovate; the tag keeps

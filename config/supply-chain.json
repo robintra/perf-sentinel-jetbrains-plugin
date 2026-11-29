@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-24T17:54:35Z",
+  "auditedAt": "2026-11-29T08:31:39Z",
   "approvedNuGetSources": [
     "https://api.nuget.org/v3/index.json"
   ],
@@ -75,7 +75,7 @@
       "name": "Jackson BOM",
       "kind": "maven",
       "version": "2.23.0",
-      "releasedAt": "2026-10-17",
+      "releasedAt": "2026-11-07T23:55:36Z",
       "source": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-bom/maven-metadata.xml",
       "declaration": "gradle/libs.versions.toml#jackson"
     },
