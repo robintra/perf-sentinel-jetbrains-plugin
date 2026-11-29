@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-24T17:54:35Z",
+  "auditedAt": "2026-11-29T08:52:54Z",
   "approvedNuGetSources": [
     "https://api.nuget.org/v3/index.json"
   ],
@@ -202,8 +202,8 @@
     {
       "name": "WebStorm 2026.2",
       "kind": "jetbrains-product",
-      "version": "2026.2.5",
-      "releasedAt": "2026-11-13",
+      "version": "2026.2.5.1",
+      "releasedAt": "2026-11-24",
       "source": "https://data.services.jetbrains.com/products/releases?code=WS&type=release",
       "declaration": "build.gradle.kts#WebStorm 2026.2"
     },
