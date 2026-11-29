@@ -338,7 +338,7 @@ intellijPlatform {
             if (verifyTarget("ruby-253")) create(IntelliJPlatformType.RubyMine, "2025.3.6.3")
             if (verifyTarget("ruby-262")) create(IntelliJPlatformType.RubyMine, "2026.2.5.1")
             if (verifyTarget("web-253")) create(IntelliJPlatformType.WebStorm, "2025.3.6.3")
-            if (verifyTarget("web-262")) create(IntelliJPlatformType.WebStorm, "2026.2.5")
+            if (verifyTarget("web-262")) create(IntelliJPlatformType.WebStorm, "2026.2.5.1")
             if (verifyTarget("go-253")) create(IntelliJPlatformType.GoLand, "2025.3.5.3")
             if (verifyTarget("go-262")) create(IntelliJPlatformType.GoLand, "2026.2.5.1")
         }
