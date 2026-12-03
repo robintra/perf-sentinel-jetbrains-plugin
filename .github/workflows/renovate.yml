@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     environment: renovate
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with: {egress-policy: audit}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -54,7 +54,7 @@ jobs:
           permission-pull-requests: write
           permission-statuses: write
           permission-workflows: write
-      - uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
+      - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
         with:
           configurationFile: .github/renovate-global.json
           token: ${{ steps.app-token.outputs.token }}
