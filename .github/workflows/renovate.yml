@@ -59,4 +59,4 @@ jobs:
           configurationFile: .github/renovate-global.json
           token: ${{ steps.app-token.outputs.token }}
           renovate-image: renovate/renovate
-          renovate-version: 45.4.0@sha256:fee4fdbe137e25cfaa5f4a53f6be4869afae9fd6e32dc94c8855554d8f020f89
+          renovate-version: 45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726
