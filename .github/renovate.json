@@ -206,6 +206,13 @@
       "allowedVersions": "/^21\\./"
     },
     {
+      "description": "Keep the Kotlin compiler on 2.4: the stdlib is not bundled, and 2.5 emits kotlin.coroutines.jvm.internal.TailCallAsyncStackTraceEntryKt, which the 2025.3 IDEs lack (Plugin Verifier, PR #81)",
+      "matchDepNames": [
+        "org.jetbrains.kotlin.jvm"
+      ],
+      "allowedVersions": "/^2\\.4\\./"
+    },
+    {
       "description": "Move the Rider IDE and SDKs together, merged by hand",
       "matchPackageNames": [
         "JetBrains.ReSharper.SDK.Tests",
