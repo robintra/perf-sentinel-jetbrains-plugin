@@ -47,8 +47,15 @@ moves it to a patched 9.0 build rather than away from the line the IDE loads. Th
 `settings.gradle.kts` is a floor the build classpath keeps above known advisories; Renovate leaves
 it alone, and only a new advisory from the security audit moves it.
 
-Lock file maintenance is disabled. It regenerates every Gradle lock at once, which drops the bundled
-module entries of products it did not resolve and can lock a prerelease IDE.
+The Kotlin Gradle plugin stays on 2.4. The plugin does not bundle the Kotlin standard library and
+runs on the one each IDE ships, and Kotlin 2.5 compiles suspend functions against
+`kotlin.coroutines.jvm.internal.TailCallAsyncStackTraceEntryKt`, which the 2025.3 IDEs lack: the
+Plugin Verifier rejects the build. The rule goes once the oldest supported IDE ships that class.
+
+Lock file maintenance is disabled. Gradle has no locks, and the NuGet locks change only with a
+declared version, which Renovate's NuGet manager already rewrites them for: every dependency is
+pinned exactly and NuGet resolves transitive dependencies to their lowest matching version, so a
+scheduled refresh would only reproduce them.
 
 ## Review
 
@@ -58,6 +65,10 @@ pins, and only the NuGet restore is locked, by `packages.lock.json`, which Renov
 rewrites. `scripts/check-supply-chain.py` is an offline gate on what Renovate cannot judge: it rejects
 a dynamic, prerelease or mutable IDE version in a build file, and a NuGet lock that is unhashed, stale
 against the project declarations, or restored from anywhere but nuget.org.
+
+Dependabot reads the Gradle graph that `dependency-submission.yml` submits. That graph leaves out the
+`testUi` configurations the IntelliJ Platform Gradle Plugin adds on its own: no task runs them, and
+their `ide-starter` classpath once raised every alert the repository had.
 
 Renovate's custom JetBrains manager reads the official JetBrains product release service for every
 IDE version embedded in the Gradle build. Its NuGet manager covers SDK-style project files and
@@ -77,7 +88,7 @@ build the whole matrix compiles with. The pin is not cosmetic: the IntelliJ Plat
 stamps the resolved JVM into `Build-JVM` in each jar manifest, so a floating `java-version: "21"`
 makes two builds of the same commit differ and the Windows reproducibility comparison fail.
 
-The pinned value is an Adoptium semver string, `21.0.12+8.0.LTS`, not the release name
+The pinned value is an Adoptium semver string, such as `21.0.12+8.0.LTS`, not the release name
 `21.0.12+8`: for Temurin, `setup-java` resolves against the same namespace Renovate's `java-version`
 datasource reads, so the two agree without any transform. Adoptium folds an interim rebuild into the
 build metadata, publishing `21.0.12.1+1` as `21.0.12+101.0.LTS`, which is why the manager declares
