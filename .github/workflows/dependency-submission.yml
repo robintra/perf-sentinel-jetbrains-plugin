@@ -28,4 +28,7 @@ jobs:
           dependency-graph: generate-and-submit
           dependency-resolution-task: dependencies :protocol:dependencies :rider-frontend:dependencies
           additional-arguments: --configuration runtimeClasspath
+          # The IntelliJ Platform Gradle Plugin adds a testUi source set on its own; no task runs it, yet its
+          # ide-starter classpath (netty, bouncycastle, lz4, jsoup, protobuf) raised every Dependabot alert.
+          dependency-graph-exclude-configurations: .*[Tt]estUi.*
           validate-wrappers: true
