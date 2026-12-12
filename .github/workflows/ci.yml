@@ -82,7 +82,7 @@ jobs:
           # Nothing here touches Node, Rust or Homebrew.
           sudo rm -rf /usr/local/lib/node_modules /home/linuxbrew /usr/share/rust
           df -h /
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           # Restoring the Gradle cache lands after the cleanup steps above and refills the disk.
@@ -127,7 +127,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -150,7 +150,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -173,7 +173,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -196,7 +196,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -219,7 +219,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -242,7 +242,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -262,7 +262,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: {distribution: temurin, java-version-file: .java-version}
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -305,7 +305,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-disabled: true
@@ -328,7 +328,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: scripts/free-hosted-runner-space.sh
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -431,7 +431,7 @@ jobs:
       - name: Qodana
         id: qodana-1
         continue-on-error: true
-        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f # v2026.3.1
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         with:
           args: --config qodana.yml
           results-dir: build/qodana-jvm/results
@@ -444,7 +444,7 @@ jobs:
         id: qodana-2
         if: steps.qodana-1.outcome == 'failure'
         continue-on-error: true
-        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f # v2026.3.1
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         with:
           args: --config qodana.yml
           results-dir: build/qodana-jvm/results
@@ -455,7 +455,7 @@ jobs:
           push-fixes: none
       - name: Qodana (retry 3/3)
         if: steps.qodana-1.outcome == 'failure' && steps.qodana-2.outcome == 'failure'
-        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f # v2026.3.1
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         with:
           args: --config qodana.yml
           results-dir: build/qodana-jvm/results
@@ -464,7 +464,7 @@ jobs:
           use-annotations: false
           post-pr-comment: false
           push-fixes: none
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: build/qodana-jvm/results/qodana.sarif.json
           category: qodana-jvm
@@ -499,7 +499,7 @@ jobs:
           global-json-file: global.json
           cache: true
           cache-dependency-path: src/dotnet/**/packages.lock.json
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.3"
           cache-disabled: true
