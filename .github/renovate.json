@@ -2,7 +2,6 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabledManagers": [
     "gradle",
-    "gradle-wrapper",
     "nuget",
     "custom.regex",
     "github-actions"
@@ -53,10 +52,9 @@
       "groupName": "ordinary-build-dependencies"
     },
     {
-      "description": "Group ordinary non-major Gradle updates, the wrapper with them",
+      "description": "Group ordinary non-major Gradle updates",
       "matchManagers": [
-        "gradle",
-        "gradle-wrapper"
+        "gradle"
       ],
       "matchUpdateTypes": [
         "minor",
@@ -84,10 +82,7 @@
       "groupName": "ordinary-github-actions"
     },
     {
-      "description": "Move the Gradle version the workflows pass to setup-gradle with the wrapper: the checks require both to match, so in separate pull requests each blocks the other",
-      "matchManagers": [
-        "github-actions"
-      ],
+      "description": "Move the Gradle wrapper and the version the workflows pass to setup-gradle with the other Gradle updates: the checks require both to match, so in separate pull requests each blocks the other",
       "matchDepNames": [
         "gradle"
       ],
@@ -224,6 +219,13 @@
     }
   ],
   "customDatasources": {
+    "gradle-distributions": {
+      "defaultRegistryUrlTemplate": "https://services.gradle.org/versions/all",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [$[final = true and broken = false].{\"version\": version, \"digest\": checksum, \"releaseTimestamp\": $substring(buildTime, 0, 4) & \"-\" & $substring(buildTime, 4, 2) & \"-\" & $substring(buildTime, 6, 2) & \"T\" & $substring(buildTime, 8, 2) & \":\" & $substring(buildTime, 10, 2) & \":\" & $substring(buildTime, 12, 2) & $substring(buildTime, 14, 3) & \":\" & $substring(buildTime, 17, 2)}]}"
+      ]
+    },
     "jetbrains-products": {
       "defaultRegistryUrlTemplate": "https://data.services.jetbrains.com/products/releases?code={{{packageName}}}&type=release",
       "format": "json",
@@ -233,6 +235,19 @@
     }
   },
   "customManagers": [
+    {
+      "description": "Move the wrapper distribution and its checksum together, without running gradlew: the built-in gradle-wrapper manager only writes the checksum when allowed to execute the build",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gradle/wrapper/gradle-wrapper\\.properties$/"
+      ],
+      "matchStrings": [
+        "distributionSha256Sum=(?<currentDigest>[0-9a-f]{64})\\s+distributionUrl=https\\\\://services\\.gradle\\.org/distributions/gradle-(?<currentValue>[0-9.]+)-bin\\.zip"
+      ],
+      "depNameTemplate": "gradle",
+      "datasourceTemplate": "custom.gradle-distributions",
+      "versioningTemplate": "gradle"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": [

@@ -73,8 +73,11 @@ their `ide-starter` classpath once raised every alert the repository had.
 Renovate's custom JetBrains manager reads the official JetBrains product release service for every
 IDE version embedded in the Gradle build. Its NuGet manager covers SDK-style project files and
 `packages.lock.json`; its Gradle managers cover `settings.gradle.kts`, `gradle/libs.versions.toml`,
-RDGen, plugins, and `gradle/wrapper/gradle-wrapper.properties`. Custom managers move the Qodana image
-in `qodana.yml` and the scanners and linters the workflows configure or run.
+RDGen and plugins. Custom managers move the Qodana image in `qodana.yml`, the scanners and linters the
+workflows configure or run, and the Gradle wrapper: they read the version and its
+`distributionSha256Sum` from `gradle/wrapper/gradle-wrapper.properties` and take the new checksum
+from the `checksum` field of `https://services.gradle.org/versions/all`. The built-in `gradle-wrapper`
+manager writes that checksum only when it may run `gradlew`, so it left a stale one behind each time.
 
 The default branch ruleset requires signed commits, and Renovate's branches satisfy it only because
 `platformCommit` defaults to `auto` and promotes itself to signed for a GitHub App installation
