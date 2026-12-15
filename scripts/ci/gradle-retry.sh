@@ -19,15 +19,16 @@
 set -uo pipefail
 
 MAX_ATTEMPTS="${GRADLE_RETRY_ATTEMPTS:-3}"
+MIRROR_INIT="$(cd "$(dirname "$0")" && pwd)/maven-central-mirror.init.gradle"
 LOG="$(mktemp)"
 trap 'rm -f "${LOG}"' EXIT
 
 # Markers of a fetch that never reached us. Deliberately narrow: none of these
 # can be produced by a test assertion or a Plugin Verifier finding.
-RETRYABLE='Could not resolve|Could not GET|Could not download|Read timed out|SocketTimeoutException|Connection reset|Connection timed out|is disabled due to earlier error|Received status code 5|502 Bad Gateway|503 Service Unavailable|Premature end of Content-Length'
+RETRYABLE='Could not resolve|Could not GET|Could not download|Read timed out|SocketTimeoutException|Connection reset|Connection timed out|is disabled due to earlier error|Received status code 429|Received status code 5|502 Bad Gateway|503 Service Unavailable|Premature end of Content-Length'
 
 for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
-  gradle --no-daemon "$@" 2>&1 | tee "${LOG}"
+  gradle --no-daemon --init-script "${MIRROR_INIT}" "$@" 2>&1 | tee "${LOG}"
   status="${PIPESTATUS[0]}"
 
   [ "${status}" -eq 0 ] && exit 0
@@ -43,6 +44,10 @@ for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
   fi
 
   delay=$((attempt * 15))
+  # A rate limit outlasts a few seconds: Maven Central's 429s cleared only after minutes.
+  if grep -q 'Received status code 429' "${LOG}"; then
+    delay=$((attempt * 120))
+  fi
   echo "gradle-retry: attempt ${attempt}/${MAX_ATTEMPTS} hit a fetch failure, retrying in ${delay}s..." >&2
   sleep "${delay}"
 done

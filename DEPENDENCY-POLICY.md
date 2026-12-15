@@ -66,6 +66,14 @@ rewrites. `scripts/check-supply-chain.py` is an offline gate on what Renovate ca
 a dynamic, prerelease or mutable IDE version in a build file, and a NuGet lock that is unhashed, stale
 against the project declarations, or restored from anywhere but nuget.org.
 
+In CI, `scripts/ci/gradle-retry.sh` and the Windows Rider build load
+`scripts/ci/maven-central-mirror.init.gradle`, which puts Google's official Maven Central mirror
+(`maven-central.storage-download.googleapis.com`) ahead of the declared repositories, because
+`repo.maven.apache.org` rate-limits the hosted runners with `429 Too Many Requests`. The mirror serves
+the same coordinates and Gradle verifies no checksums either way, so it is trusted as Central is;
+anything it lacks falls through to the declared repositories. Developer builds and the release
+workflows do not load it. A `429` that still gets through is retried after two, then four minutes.
+
 Dependabot reads the Gradle graph that `dependency-submission.yml` submits. That graph leaves out the
 `testUi` configurations the IntelliJ Platform Gradle Plugin adds on its own: no task runs them, and
 their `ide-starter` classpath once raised every alert the repository had.
