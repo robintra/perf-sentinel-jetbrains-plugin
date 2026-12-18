@@ -332,7 +332,7 @@ intellijPlatform {
             if (verifyTarget("python-253")) create(IntelliJPlatformType.PyCharmProfessional, "2025.3.6.3")
             if (verifyTarget("python-262")) create(IntelliJPlatformType.PyCharm, "2026.2.6")
             if (verifyTarget("php-253")) create(IntelliJPlatformType.PhpStorm, "2025.3.6.3")
-            if (verifyTarget("php-262")) create(IntelliJPlatformType.PhpStorm, "2026.2.5.1")
+            if (verifyTarget("php-262")) create(IntelliJPlatformType.PhpStorm, "2026.2.7")
             if (verifyTarget("rust-253")) create(IntelliJPlatformType.RustRover, "2025.3.7.2")
             if (verifyTarget("rust-262")) create(IntelliJPlatformType.RustRover, "2026.2.6.1")
             if (verifyTarget("ruby-253")) create(IntelliJPlatformType.RubyMine, "2025.3.6.3")
