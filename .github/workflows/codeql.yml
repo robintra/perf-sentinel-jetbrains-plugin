@@ -26,7 +26,7 @@ jobs:
       - run: scripts/free-hosted-runner-space.sh
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: "9.9.3"
+          gradle-version: "9.9.4"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
@@ -56,7 +56,7 @@ jobs:
         with: {global-json-file: global.json}
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: "9.9.3"
+          gradle-version: "9.9.4"
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
