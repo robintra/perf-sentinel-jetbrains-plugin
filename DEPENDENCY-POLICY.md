@@ -28,8 +28,8 @@ keeps them off automerge entirely.
 `main` only takes up-to-date branches, so each merge outdates every other pull request. Rebases go
 one at a time: `rebaseWhen` is `conflicted`, and before each run `scripts/ci/request-next-rebase.py`
 puts the `rebase` label on a single outdated pull request, matured ones first, then those that
-automerge, then the oldest. An up-to-date pull request holds the turn until it merges or its
-`CI / Gate` fails. Ticking a pull request's rebase box still jumps the queue.
+automerge, then the oldest. An up-to-date pull request holds the turn until it merges or one
+of its checks fails. Ticking a pull request's rebase box still jumps the queue.
 
 Only stable releases are eligible, and stable releases are eligible immediately: Renovate opens their
 pull request at once, held by a `renovate/stability-days` pending check that Renovate itself posts —
@@ -72,7 +72,7 @@ rewrites. `scripts/check-supply-chain.py` is an offline gate on what Renovate ca
 a dynamic, prerelease or mutable IDE version in a build file, and a NuGet lock that is unhashed, stale
 against the project declarations, or restored from anywhere but nuget.org.
 
-In CI, `scripts/ci/gradle-retry.sh` and the Windows Rider build load
+In CI, CodeQL and the Security Audit, `scripts/ci/gradle-retry.sh` and the Windows builds load
 `scripts/ci/maven-central-mirror.init.gradle`, which puts Google's official Maven Central mirror
 (`maven-central.storage-download.googleapis.com`) ahead of the declared repositories and in place of
 Maven Central itself, because `repo.maven.apache.org` rate-limits the hosted runners with

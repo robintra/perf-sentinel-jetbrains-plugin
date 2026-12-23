@@ -53,7 +53,7 @@ class DailySecurityWorkflowTests(unittest.TestCase):
             "fetch-depth: 0",
             "persist-credentials: false",
             "scripts/check-supply-chain.py",
-            "gradle --no-daemon dependencies :protocol:dependencies :rider-frontend:dependencies --configuration runtimeClasspath",
+            "scripts/ci/gradle-retry.sh dependencies :protocol:dependencies :rider-frontend:dependencies --configuration runtimeClasspath",
             "--locked-mode",
             "NuGetAuditMode=all",
             "--config=osv-scanner.toml",
@@ -150,7 +150,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(2, len(re.findall(pinned(f"{CODEQL}/analyze"), self.text)))
         self.assertEqual(2, self.text.count("build-mode: manual"))
         self.assertEqual(2, self.text.count("queries: +security-extended"))
-        self.assertIn("gradle --no-daemon --no-build-cache compileKotlin :protocol:rdgen :rider-frontend:compileKotlin", self.text)
+        self.assertIn("scripts/ci/gradle-retry.sh --no-build-cache compileKotlin :protocol:rdgen :rider-frontend:compileKotlin", self.text)
         self.assertIn("dotnet restore src/dotnet/PerfSentinel.Rider.Tests/PerfSentinel.Rider.Tests.csproj --locked-mode", self.text)
         self.assertIn("dotnet build src/dotnet/PerfSentinel.Rider.Tests/PerfSentinel.Rider.Tests.csproj --configuration Release --no-restore", self.text)
         self.assertIn("category: /language:java-kotlin", self.text)
