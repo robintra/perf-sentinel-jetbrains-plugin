@@ -23,6 +23,11 @@ def next_rebase(pulls):
     return None
 
 
+def has_failed(checks):
+    # Every check, not only CI / Gate: Renovate merges nothing while any of them is red.
+    return any(check["conclusion"] not in (None, "success", "neutral", "skipped") for check in checks)
+
+
 def api(path, *args):
     result = subprocess.run(["gh", "api", path, *args], check=True, stdout=subprocess.PIPE, text=True)
     return json.loads(result.stdout)
@@ -31,11 +36,11 @@ def api(path, *args):
 def describe(repository, pull):
     sha = pull["head"]["sha"]
     statuses = api(f"repos/{repository}/commits/{sha}/status")["statuses"]
-    gates = api(f"repos/{repository}/commits/{sha}/check-runs?check_name=CI%20%2F%20Gate")["check_runs"]
+    checks = api(f"repos/{repository}/commits/{sha}/check-runs?per_page=100")["check_runs"]
     return {
         "number": pull["number"],
         "behind": api(f"repos/{repository}/compare/main...{sha}")["behind_by"] > 0,
-        "failed": any(gate["conclusion"] not in (None, "success") for gate in gates),
+        "failed": has_failed(checks),
         "matured": all(s["state"] == "success" for s in statuses if s["context"] == "renovate/stability-days"),
         "automerge": "**Automerge**: Enabled" in (pull["body"] or ""),
     }

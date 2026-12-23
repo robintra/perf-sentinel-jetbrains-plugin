@@ -26,6 +26,10 @@ class NextRebaseTests(unittest.TestCase):
     def test_prefers_matured_then_automerged(self):
         self.assertEqual(3, module.next_rebase([pull(1, matured=False), pull(2, automerge=False), pull(3)]))
 
+    def test_any_red_check_fails_a_pull_request_but_a_pending_one_does_not(self):
+        self.assertTrue(module.has_failed([{"conclusion": "success"}, {"conclusion": "failure"}]))
+        self.assertFalse(module.has_failed([{"conclusion": c} for c in (None, "success", "neutral", "skipped")]))
+
     def test_nothing_to_do(self):
         self.assertIsNone(module.next_rebase([]))
 
