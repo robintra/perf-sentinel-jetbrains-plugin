@@ -182,7 +182,7 @@ class DependencySubmissionWorkflowTests(unittest.TestCase):
         self.assertRegex(self.text, pinned("gradle/actions/dependency-submission"))
         self.assertIn("dependency-graph: generate-and-submit", self.text)
         self.assertIn("dependency-resolution-task: dependencies :protocol:dependencies :rider-frontend:dependencies", self.text)
-        self.assertIn("additional-arguments: --configuration runtimeClasspath", self.text)
+        self.assertIn("additional-arguments: --init-script scripts/ci/maven-central-mirror.init.gradle --configuration runtimeClasspath", self.text)
         self.assertIn("validate-wrappers: true", self.text)
         self.assertIn("persist-credentials: false", self.text)
 

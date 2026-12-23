@@ -72,7 +72,7 @@ rewrites. `scripts/check-supply-chain.py` is an offline gate on what Renovate ca
 a dynamic, prerelease or mutable IDE version in a build file, and a NuGet lock that is unhashed, stale
 against the project declarations, or restored from anywhere but nuget.org.
 
-In CI, CodeQL and the Security Audit, `scripts/ci/gradle-retry.sh` and the Windows builds load
+In CI, CodeQL and the Security Audit, `scripts/ci/gradle-retry.sh`, the Windows builds and the dependency submission load
 `scripts/ci/maven-central-mirror.init.gradle`, which puts Google's official Maven Central mirror
 (`maven-central.storage-download.googleapis.com`) ahead of the declared repositories and in place of
 Maven Central itself, because `repo.maven.apache.org` rate-limits the hosted runners with

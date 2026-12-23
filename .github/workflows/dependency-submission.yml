@@ -27,7 +27,8 @@ jobs:
         with:
           dependency-graph: generate-and-submit
           dependency-resolution-task: dependencies :protocol:dependencies :rider-frontend:dependencies
-          additional-arguments: --configuration runtimeClasspath
+          # The mirror's URL ends up in the submitted package URLs; GitHub matches advisories regardless.
+          additional-arguments: --init-script scripts/ci/maven-central-mirror.init.gradle --configuration runtimeClasspath
           # The IntelliJ Platform Gradle Plugin adds a testUi source set on its own; no task runs it, yet its
           # ide-starter classpath (netty, bouncycastle, lz4, jsoup, protobuf) raised every Dependabot alert.
           dependency-graph-exclude-configurations: .*[Tt]estUi.*
