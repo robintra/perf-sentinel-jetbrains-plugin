@@ -1,12 +1,19 @@
-// CI only: resolve Maven Central artifacts from Google's official Maven Central mirror first,
-// because repo.maven.apache.org answers the hosted runners with 429 Too Many Requests. The mirror
-// serves the same coordinates; anything it lacks falls through to the repositories the build
-// declares, which come after it. Developer builds and the release workflows do not load this.
+// CI only: resolve Maven Central artifacts from Google's official Maven Central mirror, because
+// repo.maven.apache.org answers the hosted runners with 429 Too Many Requests. The mirror goes first,
+// and the declared Central is pointed at it too: Gradle asks every repository for a latest version or
+// for a coordinate the earlier ones lack (every JetBrains IDE), and one 429 there fails the build.
+// Developer builds and the release workflows do not load this.
 beforeSettings { settings ->
+    def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
     def mirror = { RepositoryHandler repositories ->
         repositories.maven {
             name = 'MavenCentralGoogleMirror'
-            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+            url = mirrorUrl
+        }
+        repositories.withType(MavenArtifactRepository).configureEach { repository ->
+            if (repository.url.host == 'repo.maven.apache.org') {
+                repository.url = mirrorUrl
+            }
         }
     }
     // Both lists are still empty here, so the mirror lands ahead of what settings.gradle.kts adds.

@@ -68,10 +68,11 @@ against the project declarations, or restored from anywhere but nuget.org.
 
 In CI, `scripts/ci/gradle-retry.sh` and the Windows Rider build load
 `scripts/ci/maven-central-mirror.init.gradle`, which puts Google's official Maven Central mirror
-(`maven-central.storage-download.googleapis.com`) ahead of the declared repositories, because
-`repo.maven.apache.org` rate-limits the hosted runners with `429 Too Many Requests`. The mirror serves
-the same coordinates and Gradle verifies no checksums either way, so it is trusted as Central is;
-anything it lacks falls through to the declared repositories. Developer builds and the release
+(`maven-central.storage-download.googleapis.com`) ahead of the declared repositories and in place of
+Maven Central itself, because `repo.maven.apache.org` rate-limits the hosted runners with
+`429 Too Many Requests`. The mirror serves the same coordinates and Gradle verifies no checksums either way, so it is trusted as Central is;
+anything it lacks is looked up in the other declared repositories, never on Central, so a version the
+mirror has not synced yet fails in CI until it has. Developer builds and the release
 workflows do not load it. A `429` that still gets through is retried after two, then four minutes.
 
 Dependabot reads the Gradle graph that `dependency-submission.yml` submits. That graph leaves out the
