@@ -30,6 +30,13 @@ class NextRebaseTests(unittest.TestCase):
         self.assertTrue(module.has_failed([{"conclusion": "success"}, {"conclusion": "failure"}]))
         self.assertFalse(module.has_failed([{"conclusion": c} for c in (None, "success", "neutral", "skipped")]))
 
+    def test_hourly_runs_wait_for_a_matured_pull_request_that_can_progress(self):
+        self.assertTrue(module.can_progress([pull(1, matured=False), pull(2)]))
+        self.assertTrue(module.can_progress([pull(1, behind=False)]))
+        self.assertTrue(module.can_progress([pull(1, failed=True)]))
+        for stuck in (pull(1, matured=False), pull(1, automerge=False), pull(1, behind=False, failed=True)):
+            self.assertFalse(module.can_progress([stuck]))
+
     def test_nothing_to_do(self):
         self.assertIsNone(module.next_rebase([]))
 

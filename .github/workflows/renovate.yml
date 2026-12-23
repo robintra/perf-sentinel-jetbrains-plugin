@@ -9,10 +9,12 @@ on:
   push:
     branches: [main]
   schedule:
-    # The only schedule: renovate.json carries no window of its own, because GitHub starts
+    # The only schedules: renovate.json carries no window of its own, because GitHub starts
     # this repository's crons hours late and a window would make every scheduled run a no-op.
-    # Hourly, because Renovate merges a pull request only on the run after its CI turns green.
-    - cron: '17 * * * *'
+    # Daily: look for new releases and record which pull requests have matured.
+    - cron: '17 5 * * *'
+    # Hourly: merge or rebase matured pull requests; skips Renovate when none can progress.
+    - cron: '17 0-4,6-23 * * *'
   workflow_dispatch:
 
 # Read-only: Renovate writes with the App token, never with this workflow token.
@@ -59,10 +61,13 @@ jobs:
           permission-statuses: write
           permission-workflows: write
       - name: Request the rebase of the next pull request only
+        id: queue
         env:
+          HOURLY: ${{ github.event.schedule == '17 0-4,6-23 * * *' }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: python3 scripts/ci/request-next-rebase.py "$GITHUB_REPOSITORY"
-      - uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
+        run: python3 scripts/ci/request-next-rebase.py "$GITHUB_REPOSITORY" "$HOURLY"
+      - if: steps.queue.outputs.skip != 'true'
+        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           configurationFile: .github/renovate-global.json
           token: ${{ steps.app-token.outputs.token }}

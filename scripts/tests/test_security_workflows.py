@@ -107,6 +107,13 @@ class RenovateWorkflowTests(unittest.TestCase):
         config = json.loads((REPOSITORY / ".github/renovate.json").read_text(encoding="utf-8"))
         self.assertEqual("conflicted", config["rebaseWhen"])
 
+    def test_hourly_runs_skip_renovate_when_nothing_can_progress(self):
+        hourly = "17 0-4,6-23 * * *"
+        self.assertIn("    - cron: '17 5 * * *'\n", self.triggers)
+        self.assertIn(f"    - cron: '{hourly}'\n", self.triggers)
+        self.assertIn(f"HOURLY: ${{{{ github.event.schedule == '{hourly}' }}}}\n", self.text)
+        self.assertRegex(self.text, r"- if: steps\.queue\.outputs\.skip != 'true'\n\s+uses: renovatebot/github-action@")
+
     def test_the_app_key_is_reachable_only_through_the_renovate_environment(self):
         self.assertIn("    environment: renovate\n", self.text)
         self.assertEqual({"RENOVATE_APP_ID", "RENOVATE_APP_PRIVATE_KEY"}, set(re.findall(r"secrets\.(\w+)", self.text)))

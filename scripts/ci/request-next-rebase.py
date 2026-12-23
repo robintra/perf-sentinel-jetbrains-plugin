@@ -5,8 +5,10 @@ main only takes up-to-date branches, so each merge outdates every other pull req
 all would run a CI per pull request that the next merge throws away.
 """
 import json
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 
 REBASE_LABEL = "rebase"  # Renovate's default rebaseLabel; it removes the label once it has rebased.
@@ -21,6 +23,11 @@ def next_rebase(pulls):
         if not pull["failed"]:
             return None
     return None
+
+
+def can_progress(pulls):
+    """Whether Renovate has a matured pull request to merge by itself, or to rebase towards that."""
+    return any(p["matured"] and p["automerge"] and (p["behind"] or not p["failed"]) for p in pulls)
 
 
 def has_failed(checks):
@@ -46,7 +53,7 @@ def describe(repository, pull):
     }
 
 
-def main(repository):
+def main(repository, hourly):
     pulls = [
         describe(repository, pull)
         for pull in api(f"repos/{repository}/pulls?state=open&base=main&per_page=100")
@@ -56,6 +63,11 @@ def main(repository):
     ]
     for pull in pulls:
         print(pull)
+    if hourly and not can_progress(pulls):
+        print("No matured pull request can progress: skipping Renovate until the daily run.")
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            output.write("skip=true\n")
+        return
     number = next_rebase(pulls)
     if number is None:
         print("No rebase to request.")
@@ -65,4 +77,4 @@ def main(repository):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], hourly=sys.argv[2] == "true")

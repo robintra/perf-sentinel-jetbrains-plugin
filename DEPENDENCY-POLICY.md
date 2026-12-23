@@ -9,8 +9,10 @@ request, with a GitHub App token held by the `renovate` environment.
 
 ## Update rules
 
-Renovate checks after every push to `main` and every hour, whenever GitHub starts the workflow's cron; it has no time window of its
-own, because GitHub starts this repository's crons hours late. Ordinary minor and patch updates
+Renovate checks after every push to `main` and once a day, whenever GitHub starts the
+workflow's cron. In between, hourly runs start it only when a matured pull request can merge or be
+rebased. It has no time window of its own, because GitHub starts this repository's crons hours late.
+Ordinary minor and patch updates
 are grouped: NuGet and tool updates together, Gradle updates together. Every JetBrains IDE gets its
 own pull request, so an IDE that breaks the build holds back no other. Major updates remain separate. The Rider IDE and the Rider and
 ReSharper SDKs move together in one pull request, because the IDE and the SDK must match.
@@ -36,7 +38,7 @@ pull request at once, held by a `renovate/stability-days` pending check that Ren
 the platform does not provide it — rather than a delayed pull request. Minor,
 patch and digest updates merge on their own once seven days old, and only when `CI / Gate` is
 green: Renovate merges the pull request itself, on its next run after both conditions hold,
-normally within the hour. GitHub's native auto-merge is deliberately unused for this — it merges as
+normally within the hour. The daily run is what turns the stability check green. GitHub's native auto-merge is deliberately unused for this — it merges as
 soon as required checks pass and cannot be made to wait on the seven-day stability check, so
 `platformAutomerge` stays `false`. The Dependency Dashboard issue lists anything Renovate is holding
 back. Major updates are always merged by a maintainer, as are the Rider group, the
