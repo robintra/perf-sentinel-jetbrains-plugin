@@ -244,6 +244,7 @@ def validate_jvm_qodana(config: dict, text: str) -> None:
         raise AnalysisError("JVM Qodana exclusions must be an array")
     expected = {
         "All": ["build", "protocol/build", "rider-frontend/build"],
+        "LatestMinorVersion": ["gradle/wrapper/gradle-wrapper.properties"],
         "PluginXmlValidity": ["src/main/resources/META-INF/plugin.xml", "src/main/resources/META-INF/perf-sentinel-rider.xml"],
         "SpellCheckingInspection": ["src/dotnet/PerfSentinel.Rider/CSharpSymbolResolver.cs", "src/dotnet/PerfSentinel.Rider.Tests/CSharpSymbolResolverTests.cs"],
         "UnusedSymbol": ["protocol/src/main/kotlin/model/rider/PerfSentinelModel.kt"],
@@ -263,6 +264,7 @@ def validate_jvm_qodana(config: dict, text: str) -> None:
         raise AnalysisError("JVM Qodana narrow suppression set has drifted")
     comments = suppression_comments(text)
     markers = {
+        "LatestMinorVersion": "Renovate",
         "PluginXmlValidity": "Plugin Verifier",
         "SpellCheckingInspection": "CLR",
         "UnusedSymbol": "RDGen",

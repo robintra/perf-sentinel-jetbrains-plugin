@@ -27,6 +27,10 @@ exclude:
       - build
       - protocol/build
       - rider-frontend/build
+  # Renovate already moves Gradle, after a 7-day wait this inspection would fail the audit for.
+  - name: LatestMinorVersion
+    paths:
+      - gradle/wrapper/gradle-wrapper.properties
   # The Community image lacks optional product plugins; Plugin Verifier covers these descriptors.
   - name: PluginXmlValidity
     paths:
