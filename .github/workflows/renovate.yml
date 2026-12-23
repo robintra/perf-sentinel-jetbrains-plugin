@@ -5,6 +5,9 @@ name: Renovate
 # pushes with the App token, which lets CI run on its branches.
 
 on:
+  # Every merge outdates the open pull requests, so the next one in line is rebased right away.
+  push:
+    branches: [main]
   schedule:
     # The only schedule: renovate.json carries no window of its own, because GitHub starts
     # this repository's crons hours late and a window would make every scheduled run a no-op.
@@ -54,6 +57,10 @@ jobs:
           permission-pull-requests: write
           permission-statuses: write
           permission-workflows: write
+      - name: Request the rebase of the next pull request only
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: python3 scripts/ci/request-next-rebase.py "$GITHUB_REPOSITORY"
       - uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           configurationFile: .github/renovate-global.json

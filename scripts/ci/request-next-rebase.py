@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Label the one Renovate pull request whose turn it is to be rebased onto main.
+
+main only takes up-to-date branches, so each merge outdates every other pull request. Rebasing them
+all would run a CI per pull request that the next merge throws away.
+"""
+import json
+import subprocess
+import sys
+
+
+REBASE_LABEL = "rebase"  # Renovate's default rebaseLabel; it removes the label once it has rebased.
+
+
+def next_rebase(pulls):
+    """The number to rebase, or None while an up-to-date pull request holds the turn."""
+    # Matured first, then those Renovate merges by itself, then the oldest.
+    for pull in sorted(pulls, key=lambda p: (not p["matured"], not p["automerge"], p["number"])):
+        if pull["behind"]:
+            return pull["number"]
+        if not pull["failed"]:
+            return None
+    return None
+
+
+def api(path, *args):
+    result = subprocess.run(["gh", "api", path, *args], check=True, stdout=subprocess.PIPE, text=True)
+    return json.loads(result.stdout)
+
+
+def describe(repository, pull):
+    sha = pull["head"]["sha"]
+    statuses = api(f"repos/{repository}/commits/{sha}/status")["statuses"]
+    gates = api(f"repos/{repository}/commits/{sha}/check-runs?check_name=CI%20%2F%20Gate")["check_runs"]
+    return {
+        "number": pull["number"],
+        "behind": api(f"repos/{repository}/compare/main...{sha}")["behind_by"] > 0,
+        "failed": any(gate["conclusion"] not in (None, "success") for gate in gates),
+        "matured": all(s["state"] == "success" for s in statuses if s["context"] == "renovate/stability-days"),
+        "automerge": "**Automerge**: Enabled" in (pull["body"] or ""),
+    }
+
+
+def main(repository):
+    pulls = [
+        describe(repository, pull)
+        for pull in api(f"repos/{repository}/pulls?state=open&base=main&per_page=100")
+        if pull["user"]["type"] == "Bot"
+        and pull["head"]["ref"].startswith("renovate/")
+        and (pull["head"]["repo"] or {}).get("full_name") == repository
+    ]
+    for pull in pulls:
+        print(pull)
+    number = next_rebase(pulls)
+    if number is None:
+        print("No rebase to request.")
+        return
+    api(f"repos/{repository}/issues/{number}/labels", "-f", f"labels[]={REBASE_LABEL}")
+    print(f"Requested the rebase of #{number}.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

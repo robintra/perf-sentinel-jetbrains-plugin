@@ -101,6 +101,12 @@ class RenovateWorkflowTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", self.triggers)
         self.assertNotIn("pull_request", self.triggers)
 
+    def test_each_merge_rebases_one_pull_request_not_all(self):
+        self.assertIn("  push:\n    branches: [main]\n", self.triggers)
+        self.assertLess(self.text.index("scripts/ci/request-next-rebase.py"), self.text.index("renovatebot/github-action@"))
+        config = json.loads((REPOSITORY / ".github/renovate.json").read_text(encoding="utf-8"))
+        self.assertEqual("conflicted", config["rebaseWhen"])
+
     def test_the_app_key_is_reachable_only_through_the_renovate_environment(self):
         self.assertIn("    environment: renovate\n", self.text)
         self.assertEqual({"RENOVATE_APP_ID", "RENOVATE_APP_PRIVATE_KEY"}, set(re.findall(r"secrets\.(\w+)", self.text)))

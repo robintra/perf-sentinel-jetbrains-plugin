@@ -472,5 +472,5 @@
   "platformAutomerge": false,
   "automergeStrategy": "merge-commit",
   "internalChecksFilter": "none",
-  "rebaseWhen": "behind-base-branch"
+  "rebaseWhen": "conflicted"
 }
