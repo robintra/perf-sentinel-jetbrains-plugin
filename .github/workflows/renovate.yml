@@ -11,7 +11,8 @@ on:
   schedule:
     # The only schedule: renovate.json carries no window of its own, because GitHub starts
     # this repository's crons hours late and a window would make every scheduled run a no-op.
-    - cron: '17 5 * * *'
+    # Hourly, because Renovate merges a pull request only on the run after its CI turns green.
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 # Read-only: Renovate writes with the App token, never with this workflow token.
