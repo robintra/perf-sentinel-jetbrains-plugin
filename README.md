@@ -12,6 +12,10 @@
 
 # Perf Sentinel for JetBrains IDEs
 
+🇫🇷 [Lire en français](README-FR.md)
+
+🌐 **To discover Perf Sentinel, we recommend the website over this README:** [perf-sentinel.dev](https://perf-sentinel.dev), with a live demo, a [guide](https://perf-sentinel.dev/guide), an [animated synoptic](https://perf-sentinel.dev/synoptique/?lang=en) and the [documentation](https://perf-sentinel.dev/docs/).
+
 CI, the daily audit, CodeQL and Qodana report observed runs. The rest do not.
 Qodana has no status badge of its own, so
 that one is a plain link to the workflow the two scans run in, the pattern

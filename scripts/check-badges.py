@@ -140,6 +140,11 @@ def validate(root):
     prefix = canonical_prefix(listing_id)
     if not readme.startswith(prefix.encode("utf-8")):
         errors.append("README must start with the canonical top badge block")
+    french = root / "README-FR.md"
+    if french.is_file():
+        block = french.read_bytes().replace(b"\r\n", b"\n").partition(b"</p>\n")[0]
+        if block != readme.partition(b"</p>\n")[0]:
+            errors.append("README-FR.md badge block differs from README.md")
     body = readme[len(prefix.encode("utf-8")) :].decode("utf-8")
     if re.search(r"\[\s*!\[", body) or (
         re.search(r"<a[\s>]", body, re.IGNORECASE)

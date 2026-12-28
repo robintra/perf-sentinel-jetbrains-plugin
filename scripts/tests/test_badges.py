@@ -269,6 +269,20 @@ class BadgeTests(unittest.TestCase):
             with self.subTest(fact=fact):
                 self.assertIn(fact, readme)
 
+    def test_french_readme_keeps_the_same_badges(self):
+        english = complete_readme()
+        for french, expected in ((english, 0), (english.replace("2.4.21", "2.4.20"), 1)):
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write_root(root, english)
+                (root / "README-FR.md").write_text(french, encoding="utf-8", newline="\n")
+                result = subprocess.run(
+                    [sys.executable, str(CHECKER), "--root", str(root)],
+                    text=True, capture_output=True, check=False,
+                )
+                self.assertEqual(expected, result.returncode, result.stderr)
+                self.assertEqual(bool(expected), "README-FR.md" in result.stderr)
+
     def test_binds_the_canonical_license(self):
         result = run_checker(complete_readme(), license_bytes=b"MIT License\n")
         self.assertEqual(1, result.returncode)
