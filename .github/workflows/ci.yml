@@ -391,7 +391,7 @@ jobs:
           GITLEAKS_VERSION: 8.30.1
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1
         with:
-          version: 1.33.1
+          version: 1.34.0
           collect: workflows
           online-audits: false
           advanced-security: false
