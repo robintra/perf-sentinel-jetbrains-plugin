@@ -15,7 +15,7 @@ concurrency:
 jobs:
   osv:
     name: OSV dependency audit
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     permissions:
       actions: read
       contents: read
@@ -96,7 +96,7 @@ jobs:
       # directory simply does not yield licence metadata for Maven, NuGet and Actions dependencies.
       # The SBOM is still scanned for vulnerabilities, under the same documented exceptions.
       - name: Enforce the SPDX package-source policy
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --config=osv-scanner.toml
@@ -160,7 +160,7 @@ jobs:
         with: {name: root-plugin-jar, path: build/libs}
       - name: Require the composed plugin jar
         run: test -f "build/libs/perf-sentinel-jetbrains-plugin-$(sed -n 's/^version=//p' gradle.properties).jar"
-      - uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+      - uses: JetBrains/qodana-action@190c8a80ad0bd07a33eab63aa7f0c2f36ce6c623 # v2026.3.4
         with:
           args: --config qodana.yml
           results-dir: build/security/qodana-jvm
