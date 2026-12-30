@@ -437,7 +437,7 @@ jobs:
       - name: Qodana
         id: qodana-1
         continue-on-error: true
-        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+        uses: JetBrains/qodana-action@190c8a80ad0bd07a33eab63aa7f0c2f36ce6c623 # v2026.3.4
         with:
           args: --config qodana.yml
           results-dir: build/qodana-jvm/results
@@ -450,7 +450,7 @@ jobs:
         id: qodana-2
         if: steps.qodana-1.outcome == 'failure'
         continue-on-error: true
-        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+        uses: JetBrains/qodana-action@190c8a80ad0bd07a33eab63aa7f0c2f36ce6c623 # v2026.3.4
         with:
           args: --config qodana.yml
           results-dir: build/qodana-jvm/results
@@ -461,7 +461,7 @@ jobs:
           push-fixes: none
       - name: Qodana (retry 3/3)
         if: steps.qodana-1.outcome == 'failure' && steps.qodana-2.outcome == 'failure'
-        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+        uses: JetBrains/qodana-action@190c8a80ad0bd07a33eab63aa7f0c2f36ce6c623 # v2026.3.4
         with:
           args: --config qodana.yml
           results-dir: build/qodana-jvm/results
